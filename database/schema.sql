@@ -35,7 +35,6 @@ CREATE TABLE IF NOT EXISTS products(
  -- creates indexes
 
   INDEX idx_products_title (title),
-  INDEX idx_products_category(category_id),
   FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 
@@ -44,7 +43,7 @@ CREATE TABLE IF NOT EXISTS products(
 CREATE TABLE IF NOT EXISTS product_variants(
     id            INT AUTO_INCREMENT PRIMARY KEY,
     product_id    INT NOT NULL, 
-    sku           VARCHAR(255) NOT NULL UNIQUE, 
+    sku           VARCHAR(255) UNIQUE, 
     size          VARCHAR(20), 
     colour        VARCHAR(255), 
     price_paise   INT NOT NULL, 
@@ -57,11 +56,22 @@ CREATE TABLE IF NOT EXISTS product_variants(
 
 CREATE TABLE IF NOT EXISTS inventory(
     id          INT AUTO_INCREMENT PRIMARY KEY, 
-    variant_id  INT NOT NULL UNIQUE,        -- variant_id INT NOT NULL --> variant_id INT NOT NULL UNIQUE Should be one inventory row per variant ??
-    on_hand     INT NOT NULL DEFAULT 0, 
-    committed   INT NOT NULL DEFAULT 0,
+    variant_id  INT NOT NULL UNIQUE,                -- variant_id INT NOT NULL --> variant_id INT NOT NULL UNIQUE Should be one inventory row per variant ?? availableINT DEFAULT 0,ready to sell/ incoming INT DEFAULT 0,stock on the way 
+    on_hand     INT NOT NULL DEFAULT 0,             -- all physical stocking, including damaged products
+    committed   INT NOT NULL DEFAULT 0,             -- reserved for unfulfilled orders
     FOREIGN KEY (variant_id) REFERENCES product_variants(id)
 );	 
 
+-- reservation table 
+
+CREATE TABLE IF NOT EXISTS inventory_reservations(
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    variant_id     INT NOT NULL,
+    quantity       INT NOT NULL,
+    status         ENUM('reserved','fulfilled','released','expired') NOT NULL DEFAULT 'reserved',
+    expires_at     TIMESTAMP NOT NULL,
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (variant_id) REFERENCES product_variants(id) 
+);
 
 
